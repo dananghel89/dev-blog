@@ -13,18 +13,11 @@ class AboutController extends Controller
             'Tools' => ['Git', 'Composer', 'npm', 'VS Code'],
         ];
 
-        $stats = [
-            'years_experience' => 5,
-            'posts_written' => 42,
-            'technologies' => 15,
-            'countries_reached' => 30,
-        ];
-
-        // Your photo when public/images/avatar.jpg exists, the neutral placeholder otherwise.
+        // Your photo when public/images/avatar.jpg exists, the post placeholder otherwise.
         $avatar = is_file(public_path('images/avatar.jpg'))
             ? asset('images/avatar.jpg')
-            : asset('images/placeholders/avatar.svg');
+            : asset('images/placeholders/post-horizontal.svg');
 
-        return view('pages.about', compact('techStack', 'stats', 'avatar'));
+        return view('pages.about', compact('techStack', 'avatar'));
     }
 }

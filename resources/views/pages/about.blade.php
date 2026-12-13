@@ -25,8 +25,7 @@
                 <div class="text">
                     <h2 class="heading text-primary mb-3">Hi, I'm {{ config('project.author') }}</h2>
                     <p class="mb-4">
-                        I'm a full-stack developer with {{ $stats['years_experience'] }}+ years of experience building web
-                        applications. I specialize in PHP, MySQL, and modern JavaScript, and I love sharing the challenges
+                        I'm a full-stack developer who builds web applications. I specialize in PHP, MySQL, and modern JavaScript, and I love sharing the challenges
                         I encounter in my daily work.
                     </p>
                     <p><a href="{{ route('blog.index') }}" class="btn btn-outline-primary py-2">Read the blog</a></p>
@@ -53,11 +52,6 @@
     @endphp
     <div class="section sec-features">
         <div class="container">
-            <div class="row mb-4">
-                <div class="col-12">
-                    <h2 class="posts-entry-title text-white">My Tech Stack</h2>
-                </div>
-            </div>
             <div class="row g-5">
                 @foreach ($techStack as $group => $items)
                     <div class="col-12 col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
@@ -74,33 +68,36 @@
         </div>
     </div>
 
-    {{-- Stats --}}
+    {{-- What the blog covers --}}
     @php
-        $statLabels = [
-            'years_experience' => 'Years of experience',
-            'posts_written' => 'Posts written',
-            'technologies' => 'Technologies',
-            'countries_reached' => 'Countries reached',
+        $topics = [
+            ['icon' => 'bi-bug', 'title' => 'Real-world problems', 'text' => 'Every post starts with a bug, a slow query or a design question I hit in a real project.'],
+            ['icon' => 'bi-tools', 'title' => 'Step-by-step fixes', 'text' => 'How I tracked the problem down, what I tried, and the fix that worked in the end.'],
+            ['icon' => 'bi-code-slash', 'title' => 'Code you can use', 'text' => 'Short, tested PHP, SQL and JavaScript snippets you can drop into your own project.'],
         ];
     @endphp
-    <div class="section bg-light">
-        <div class="container">
-            <div class="row text-center">
-                @foreach ($stats as $key => $value)
-                    <div class="col-6 col-lg-3 mb-4 mb-lg-0" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
-                        <div class="heading text-primary display-6 fw-bold">{{ $value }}</div>
-                        <p class="mb-0">{{ $statLabels[$key] ?? Str::headline($key) }}</p>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </div>
-
     <div class="section">
-        <div class="container text-center">
-            <h2 class="heading text-primary mb-3">Let's connect</h2>
-            <p class="mb-4">I'm always happy to discuss code, debug together, or just chat about development.</p>
-            <a href="{{ route('contact') }}" class="btn btn-primary">Send me a message</a>
+        <div class="container">
+            <div class="row justify-content-between align-items-center">
+                <div class="col-lg-5 mb-5 mb-lg-0" data-aos="fade-up">
+                    <img src="{{ asset('images/placeholders/post-vertical.svg') }}" alt="" class="img-fluid rounded">
+                </div>
+                <div class="col-lg-6">
+                    <div class="mb-5">
+                        <h2 class="text-black h4">A developer's notebook, shared</h2>
+                        <p>Notes from day-to-day full-stack work: the problems, the dead ends and the solutions, written so you can skip straight to what works.</p>
+                    </div>
+                    @foreach ($topics as $topic)
+                        <div class="d-flex service-alt mb-4" data-aos="fade-up" data-aos-delay="{{ ($loop->index + 1) * 100 }}">
+                            <span class="{{ $topic['icon'] }} me-4 flex-shrink-0" aria-hidden="true"></span>
+                            <div>
+                                <h3>{{ $topic['title'] }}</h3>
+                                <p class="mb-0">{{ $topic['text'] }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
         </div>
     </div>
 @endsection

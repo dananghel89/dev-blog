@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**Dev Blog**: a personal developer blog (Laravel 13, PHP 8.4, Livewire 4.4, Vite 8, Pest 5). The public site uses the **Blogy** theme by Untree.co. It started from the Laravel Livewire starter kit, but the kit's auth and settings (Fortify, Flux) were removed: there is **no login or admin yet**. A Filament admin is planned (finish plan); until then, posts come from the seeders.
+**Dev Blog**: a personal developer blog (Laravel 13, PHP ^8.3, Livewire 4.4, Vite 8, Pest 5). The public site uses the **Blogy** theme by Untree.co. It started from the Laravel Livewire starter kit, but the kit's auth and settings (Fortify, Flux) were removed: there is **no login or admin yet**. A Filament admin is planned (finish plan); until then, posts come from the seeders.
 
 ## Commands
 
@@ -20,15 +20,14 @@ php artisan test                                             # whole suite (gree
 php artisan test tests/Feature/Site/SearchTest.php           # single file
 php artisan test --filter="search needs at least two"        # single test by name
 
-php artisan migrate:fresh --seed   # rebuild the local MySQL DB (dev_blog) with Category/Tag/Post seed data
+php artisan migrate:fresh --seed   # rebuild the MySQL DB from .env with Category/Tag/Post seed data
 ```
 
-- Local DB is **MySQL 8.3 on WAMP** (database `dev_blog`), site at `http://dev-blog.test`. `config/database.php` forces `'engine' => 'InnoDB'`, because WAMP's MySQL defaulted to MyISAM, whose 1000-byte key limit breaks the `utf8mb4` unique indexes and which ignores foreign keys. Back up with `"/c/Wamp/bin/mysql/mysql8.3.0/bin/mysqldump" -u root dev_blog > ~/Downloads/backups/dev-blog/dev-blog-backup-YYYYMMDD.sql` (not on the PATH).
-- **Backups and other files kept outside the repo** (DB dumps, git bundles, route/package baselines, scratch clones) go in `~/Downloads/backups/dev-blog/`, never next to the repo. The repo lives in `~/Develop/Projects/dev-blog` (moved from `~/Develop/Workspace/dev-blog` on 2026-11-05).
-- Tests use in-memory SQLite (`phpunit.xml`), with `RefreshDatabase` applied to everything under `tests/Feature` (via `tests/Pest.php`). **Never remove the `DB_CONNECTION`/`DB_DATABASE` lines from `phpunit.xml`**: tests would then hit `dev_blog` and wipe it. `tests/TestCase.php` calls `withoutVite()`, so tests don't need `npm run build`. Because tests run on SQLite and the app on MySQL, raw SQL must work on both (e.g. `LIKE … ESCAPE '!'` in the search component).
+- The app runs on **MySQL** (database set in `.env`). `config/database.php` forces `'engine' => 'InnoDB'`, because some MySQL installs default to MyISAM, whose 1000-byte key limit breaks the `utf8mb4` unique indexes and which ignores foreign keys.
+- Tests use in-memory SQLite (`phpunit.xml`), with `RefreshDatabase` applied to everything under `tests/Feature` (via `tests/Pest.php`). **Never remove the `DB_CONNECTION`/`DB_DATABASE` lines from `phpunit.xml`**: tests would then hit the `.env` database and wipe it. `tests/TestCase.php` calls `withoutVite()`, so tests don't need `npm run build`. Because tests run on SQLite and the app on MySQL, raw SQL must work on both (e.g. `LIKE … ESCAPE '!'` in the search component).
 - `config/` only holds files with project values: `cache.php` (`serializable_classes => false`), `database.php` (InnoDB), `session.php` (`serialization => json`, hyphenated cookie name), `livewire.php` and `project.php`. Everything else uses the framework defaults (Laravel 11+), so don't publish config files without a project value to put in them.
 - **Composer on Windows:** extracting packages inside the project can fail with "Could not delete … antivirus or Windows Search Indexer", which leaves `vendor/` half-updated. Don't retry in place: move `vendor/`'s contents and copy `composer.json`/`composer.lock` to a folder outside the project, run `composer install --no-scripts --no-autoloader` there, move `vendor/` back, then `composer dump-autoload` (and `php artisan vendor:publish --tag=laravel-assets --force`, which the skipped scripts would run).
-- `MAIL_MAILER=log` locally. Contact-form emails go to `storage/logs/laravel.log`. The recipient is `config('project.contact_email')` (`CONTACT_EMAIL` in `.env`).
+- `.env.example` sets `MAIL_MAILER=log`, so contact-form emails go to `storage/logs/laravel.log`. The recipient is `config('project.contact_email')` (`CONTACT_EMAIL` in `.env`).
 
 ## Architecture
 
@@ -65,7 +64,7 @@ Planned work lives in `docs/`: the user's **local working notes, gitignored on p
 
 Each plan works directly on `master`, one commit per phase, and only after the user approves. Commit messages are one-line `type: description`.
 
-**Repository.** Public on GitHub: `origin` = `https://github.com/dananghel89/dev-blog.git`, branch `master`. Commits use the noreply identity `7040327+dananghel89@users.noreply.github.com`, picked up automatically from `~/.gitconfig-github` (an `includeIf` on GitHub remotes); check `git config user.email` before committing. Never commit a real email address, the old brand, `.env`, or original Blogy template files: everything pushed is public.
+**Repository.** Public on GitHub: `origin` = `https://github.com/dananghel89/dev-blog.git`, branch `master`. Commits use the noreply identity `7040327+dananghel89@users.noreply.github.com`, check `git config user.email` before committing. Never commit a real email address, the old brand, `.env`, or original Blogy template files: everything pushed is public.
 
 ## Known gaps (planned)
 
